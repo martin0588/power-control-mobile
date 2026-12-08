@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:padding="16dp" android:background="@drawable/widget_bg">
+
+    <LinearLayout android:id="@+id/w_header" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:gravity="center_vertical">
+        <TextView android:id="@+id/w_icon" android:layout_width="52dp" android:layout_height="52dp"
+            android:gravity="center" android:text="🖥️" android:textSize="26sp" android:background="@drawable/w_btn_icon"/>
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+            android:layout_marginStart="14dp" android:orientation="vertical">
+            <TextView android:id="@+id/w_name" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="POWER CONTROL" android:textColor="#EEF3FF" android:textSize="20sp" android:textStyle="bold"
+                android:maxLines="1" android:ellipsize="end"/>
+            <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center_vertical">
+                <TextView android:id="@+id/w_dot" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="●" android:textSize="11sp" android:textColor="#8C9BB5"/>
+                <TextView android:id="@+id/w_status" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:layout_marginStart="5dp" android:text="Comprobando…" android:textColor="#B8C4DA"
+                    android:textSize="14sp" android:maxLines="1" android:ellipsize="end"/>
+            </LinearLayout>
+        </LinearLayout>
+        <TextView android:id="@+id/w_refresh" android:layout_width="46dp" android:layout_height="46dp"
+            android:gravity="center" android:text="↻" android:textSize="22sp" android:textColor="#8C9BB5"
+            android:background="@drawable/w_btn_icon"/>
+    </LinearLayout>
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+        android:minHeight="84dp" android:layout_marginTop="14dp" android:orientation="horizontal">
+        <LinearLayout android:id="@+id/w_wake" android:layout_width="0dp" android:layout_height="match_parent"
+            android:layout_weight="1" android:layout_marginStart="0dp" android:orientation="vertical" android:gravity="center"
+            android:background="@drawable/w_btn_green" android:clickable="true" android:focusable="true">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="⚡"
+                android:textSize="24sp" android:textColor="#3DDC97"/>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Encender"
+                android:textSize="12sp" android:textColor="#EEF3FF" android:letterSpacing="-0.02" android:fontFamily="sans-serif-medium"
+                android:layout_marginTop="4dp" android:maxLines="1"/>
+        </LinearLayout>
+        <LinearLayout android:id="@+id/w_lock" android:layout_width="0dp" android:layout_height="match_parent"
+            android:layout_weight="1" android:layout_marginStart="6dp" android:orientation="vertical" android:gravity="center"
+            android:background="@drawable/w_btn_blue" android:clickable="true" android:focusable="true">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🔒"
+                android:textSize="24sp" android:textColor="#6EA8FF"/>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Bloquear"
+                android:textSize="12sp" android:textColor="#EEF3FF" android:letterSpacing="-0.02" android:fontFamily="sans-serif-medium"
+                android:layout_marginTop="4dp" android:maxLines="1"/>
+        </LinearLayout>
+        <LinearLayout android:id="@+id/w_sleep" android:layout_width="0dp" android:layout_height="match_parent"
+            android:layout_weight="1" android:layout_marginStart="6dp" android:orientation="vertical" android:gravity="center"
+            android:background="@drawable/w_btn_violet" android:clickable="true" android:focusable="true">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🌙"
+                android:textSize="24sp" android:textColor="#A78BFA"/>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Suspender"
+                android:textSize="12sp" android:textColor="#EEF3FF" android:letterSpacing="-0.02" android:fontFamily="sans-serif-medium"
+                android:layout_marginTop="4dp" android:maxLines="1"/>
+        </LinearLayout>
+        <LinearLayout android:id="@+id/w_reboot" android:layout_width="0dp" android:layout_height="match_parent"
+            android:layout_weight="1" android:layout_marginStart="6dp" android:orientation="vertical" android:gravity="center"
+            android:background="@drawable/w_btn_amber" android:clickable="true" android:focusable="true">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🔄"
+                android:textSize="24sp" android:textColor="#FFB547"/>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Reiniciar"
+                android:textSize="12sp" android:textColor="#EEF3FF" android:letterSpacing="-0.02" android:fontFamily="sans-serif-medium"
+                android:layout_marginTop="4dp" android:maxLines="1"/>
+        </LinearLayout>
+        <LinearLayout android:id="@+id/w_off" android:layout_width="0dp" android:layout_height="match_parent"
+            android:layout_weight="1" android:layout_marginStart="6dp" android:orientation="vertical" android:gravity="center"
+            android:background="@drawable/w_btn_red" android:clickable="true" android:focusable="true">
+            <ImageView android:layout_width="28dp" android:layout_height="28dp" android:layout_marginBottom="1dp"
+                android:src="@drawable/ic_power_red"/>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Apagar"
+                android:textSize="12sp" android:textColor="#EEF3FF" android:letterSpacing="-0.02" android:fontFamily="sans-serif-medium"
+                android:layout_marginTop="4dp" android:maxLines="1"/>
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

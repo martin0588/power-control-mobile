@@ -1,0 +1,17 @@
+# Android / Gradle
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/.idea/
+*.iml
+*.apk
+*.aab
+*.keystore
+*.jks
+# Agente: datos sensibles generados al instalar
+agent/**/config.json
+agent/**/*.pem
+agent/**/token
+__pycache__/
+*.pyc
