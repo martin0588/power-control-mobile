@@ -42,9 +42,12 @@ public class PowerWidget extends AppWidgetProvider {
     }
 
     private static PendingIntent broadcast(Context c, String action, String hostId, String what, int req) {
-        Intent i = new Intent(c, PowerWidget.class).setAction(action)
-                .putExtra(EXTRA_HOST, hostId).putExtra(EXTRA_ACTION, what);
-        return PendingIntent.getBroadcast(c, req, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        // Se ejecuta dentro de una actividad invisible: HyperOS corta la red a las apps en segundo plano.
+        Intent i = new Intent(c, WidgetRunActivity.class).setAction(action)
+                .setData(android.net.Uri.parse("powercontrol://run/" + req))
+                .putExtra(EXTRA_HOST, hostId).putExtra(EXTRA_ACTION, what)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK | Intent.FLAG_ACTIVITY_NO_ANIMATION);
+        return PendingIntent.getActivity(c, req, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
     private static PendingIntent confirm(Context c, String hostId, String what, int req) {
@@ -138,38 +141,37 @@ public class PowerWidget extends AppWidgetProvider {
         }
         if (!ACTION_REFRESH.equals(a) && !ACTION_DO.equals(a)) { super.onReceive(c, intent); return; }
 
-        JSONObject h = PowerApi.host(c, intent.getStringExtra(EXTRA_HOST));
-        if (h == null) return;
-        String what = intent.getStringExtra(EXTRA_ACTION);
+        // Compatibilidad con widgets antiguos: hacer el trabajo en la actividad visible.
+        Intent run = new Intent(intent).setClass(c, WidgetRunActivity.class)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_ANIMATION);
+        try { c.startActivity(run); } catch (Exception ignored) {}
+    }
+
+    /** Ejecuta una acción del widget (bloqueante: llamar desde un hilo). */
+    static void run(Context app, String a, JSONObject h, String what) {
         String hid = h.optString("id");
-        Context app = c.getApplicationContext();
-        PendingResult pr = goAsync();
         setStatus(app, hid, ACTION_REFRESH.equals(a) ? "Comprobando…" : "Enviando…", MUTED);
-        new Thread(() -> {
+        if (ACTION_REFRESH.equals(a)) {
+            checkStatus(app, h);
+        } else if ("wake".equals(what)) {
             try {
-                if (ACTION_REFRESH.equals(a)) {
-                    checkStatus(app, h);
-                } else if ("wake".equals(what)) {
-                    try {
-                        PowerApi.wake(h);
-                        setStatus(app, hid, "⚡ Señal de encendido enviada · " + now(), AMBER);
-                        toast(app, "⚡ Encendiendo " + h.optString("name"));
-                    } catch (Exception e) {
-                        setStatus(app, hid, "Sin MAC para encender", RED);
-                        toast(app, e.getMessage());
-                    }
-                } else {
-                    try {
-                        String r = PowerApi.action(h, what);
-                        toast(app, "✓ " + r);
-                        checkStatus(app, h);
-                    } catch (Exception e) {
-                        String err = PowerApi.friendlyError(e);
-                        setStatus(app, hid, err + " · " + now(), RED);
-                        toast(app, "No se pudo " + PowerApi.actionLabel(what) + ": " + err);
-                    }
-                }
-            } finally { pr.finish(); }
-        }).start();
+                PowerApi.wake(h);
+                setStatus(app, hid, "⚡ Señal de encendido enviada · " + now(), AMBER);
+                toast(app, "⚡ Encendiendo " + h.optString("name"));
+            } catch (Exception e) {
+                setStatus(app, hid, "Sin MAC para encender", RED);
+                toast(app, e.getMessage());
+            }
+        } else {
+            try {
+                String r = PowerApi.action(h, what);
+                toast(app, "✓ " + r);
+                checkStatus(app, h);
+            } catch (Exception e) {
+                String err = PowerApi.friendlyError(e);
+                setStatus(app, hid, err + " · " + now(), RED);
+                toast(app, "No se pudo " + PowerApi.actionLabel(what) + ": " + err);
+            }
+        }
     }
 }

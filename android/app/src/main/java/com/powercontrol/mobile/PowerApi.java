@@ -139,9 +139,20 @@ public final class PowerApi {
         for (int i = 0; i < 6; i++) macBytes[i] = (byte) Integer.parseInt(parts[i], 16);
         byte[] packet = new byte[102]; Arrays.fill(packet, 0, 6, (byte) 0xff);
         for (int i = 6; i < packet.length; i++) packet[i] = macBytes[(i - 6) % 6];
+        java.util.LinkedHashSet<String> targets = new java.util.LinkedHashSet<>();
+        targets.add(bc);
+        String ip = h.optString("ip", "");
+        if (ip.matches("\\d+\\.\\d+\\.\\d+\\.\\d+")) targets.add(ip.substring(0, ip.lastIndexOf('.')) + ".255");
         try (DatagramSocket ds = new DatagramSocket()) {
             ds.setBroadcast(true);
-            ds.send(new DatagramPacket(packet, packet.length, InetAddress.getByName(bc), 9));
+            for (int round = 0; round < 3; round++) {
+                for (String t : targets) {
+                    InetAddress addr = InetAddress.getByName(t);
+                    ds.send(new DatagramPacket(packet, packet.length, addr, 9));
+                    ds.send(new DatagramPacket(packet, packet.length, addr, 7));
+                }
+                if (round < 2) Thread.sleep(150);
+            }
         }
     }
 

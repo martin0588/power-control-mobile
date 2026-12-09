@@ -23,6 +23,13 @@
             android:taskAffinity=""
             android:theme="@style/Translucent"/>
         <activity
+            android:name=".WidgetRunActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@style/Translucent"/>
+        <activity
             android:name=".WidgetConfigActivity"
             android:exported="true"
             android:excludeFromRecents="true"
