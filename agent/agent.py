@@ -3,7 +3,7 @@
 POWER CONTROL AGENT
 Cross-platform LAN agent for Linux and Windows.
 HTTPS with a per-install self-signed certificate pinned by the Android app.
-Only allows: poweroff, reboot, suspend. Wake-on-LAN is sent by the Android app.
+Only allows: poweroff, reboot, suspend, lock. Wake-on-LAN is sent by the Android app.
 """
 from __future__ import annotations
 import hashlib, hmac, ipaddress, json, os, platform, secrets, shutil, socket
@@ -100,7 +100,7 @@ def init_agent() -> None:
     print(cfg["token"])
     print("HUELLA SHA-256 DEL CERTIFICADO (sin dos puntos):")
     print(cert_fingerprint())
-    print("\nNo compartas el token. El agente solo acepta redes privadas y tres acciones permitidas.\n")
+    print("\nNo compartas el token. El agente solo acepta redes privadas y cuatro acciones permitidas.\n")
 
 def battery() -> dict:
     if sys.platform.startswith("linux"):
@@ -193,6 +193,7 @@ def load_config() -> dict:
 
 class Handler(BaseHTTPRequestHandler):
     server_version = "PowerControlAgent/1.0"
+    timeout = 15  # corta conexiones que no envían nada
     def log_message(self, fmt, *args):
         # Do not log Authorization headers or request bodies.
         print(time.strftime("%H:%M:%S"), self.client_address[0], fmt % args)
@@ -215,7 +216,7 @@ class Handler(BaseHTTPRequestHandler):
             return False
         supplied = self.headers.get("Authorization", "")
         expected = "Bearer " + self.server.token
-        if not hmac.compare_digest(supplied, expected):
+        if not hmac.compare_digest(supplied.encode("utf-8"), expected.encode("utf-8")):
             self.send_json(401, {"error": "Token incorrecto."})
             return False
         return True
@@ -244,10 +245,10 @@ class Handler(BaseHTTPRequestHandler):
             if length < 2 or length > 1024:
                 self.send_json(400, {"error": "Solicitud inválida."}); return
             body = json.loads(self.rfile.read(length))
-            action = body.get("action")
+            action = body.get("action") if isinstance(body, dict) else None
         except (ValueError, json.JSONDecodeError):
             self.send_json(400, {"error": "JSON inválido."}); return
-        if action not in ACTIONS:
+        if not isinstance(action, str) or action not in ACTIONS:
             self.send_json(400, {"error": "Acción no permitida."}); return
         threading.Thread(target=self.delayed_action, args=(action,), daemon=True).start()
         self.send_json(202, {"message": f"Solicitud {action} aceptada."})
@@ -269,7 +270,10 @@ def serve():
     context.minimum_version = ssl.TLSVersion.TLSv1_2
     context.load_cert_chain(str(CERT), str(KEY))
     server = Server(("0.0.0.0", port), Handler)
-    server.socket = context.wrap_socket(server.socket, server_side=True)
+    # El saludo TLS se hace en el hilo de cada cliente: uno lento no bloquea a los demás.
+    server.socket = context.wrap_socket(
+        server.socket, server_side=True, do_handshake_on_connect=False
+    )
     server.token = cfg["token"]
     print(f"POWER CONTROL AGENT escuchando en HTTPS puerto {port}")
     print("IPs: " + (", ".join(local_ipv4s()) or "No detectadas"))
