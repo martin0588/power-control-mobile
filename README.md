@@ -2,6 +2,10 @@
 
 App Android para controlar tus PC desde la red local: apagar, reiniciar, suspender, bloquear y encender por Wake-on-LAN. Cada PC ejecuta un pequeño agente en Python para Linux o Windows.
 
+**[Probar la simulación web](https://martin0588.github.io/power-control-mobile/)**
+
+![Pantalla principal](docs/pantalla.png)
+
 ## Características
 
 - Varios equipos guardados en la app, con estado en vivo y nivel de batería (batería solo en Linux)
